@@ -34,16 +34,16 @@ ACTION_RULES: Dict[str, str] = {
 
 BATCH_10_URLS = "\n".join(
     [
-        "login.paypal.com.account-check.me",
-        "microsoft365-sso-verify.net/auth/login.php",
-        "secure-bank-alert-portal.com/update/credentials",
-        "185.220.101.45/bin/trojan_loader_x86.exe",
+        "zscaler.com/products/zscaler-internet-access",
+        "crowdstrike.com/en-us/platform/falcon-insight-xdr",
+        "login.microsoftonline.com/common/oauth2/v2.0/authorize",
+        "github.com/dannyyip2026/isom5160-group13-zscaler-soc",
         "198.51.100.24/downloads/payload_dropper.exe",
-        "www.example-portal.org/index.php?option=com_content&view=article",
-        "www.city-news-archive.org/index.php?option=com_joomla&id=42",
-        "www.zscaler.com/products/zscaler-internet-access",
-        "crowdstrike.com/en-us/solutions/ai-detection-and-response/",
-        "docs.github.com/en/get-started/quickstart",
+        "paypal-security-verify-account.com/login/update.php",
+        "city-news-archive.org/index.php?option=com_joomla&id=42",
+        "free-pdf-converter-download.xyz/setup_installer.scr",
+        "http://www.local-news-archive.net/deface_by_anonymous_team.html",
+        "https://docs.github.com/en/get-started/quickstart",
     ]
 )
 
