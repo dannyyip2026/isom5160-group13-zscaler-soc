@@ -34,13 +34,13 @@ ACTION_RULES: Dict[str, str] = {
 
 BATCH_10_URLS = "\n".join(
     [
-        "zscaler.com/products-and-solutions/zscaler-internet-access",
+        "mscicsm.hkust.edu.hk/",
         "crowdstrike.com/en-us/platform/falcon-insight-xdr",
         "github.com/dannyyip2026/isom5160-group13-zscaler-soc",
+        "zscaler.com/products-and-solutions/zscaler-internet-access",
         "https://docs.github.com/en/get-started/start-your-journey",
         "198.51.100.24/downloads/payload_dropper.exe",
         "paypal-security-verify-account.com/login/update.php",
-        "city-news-archive.org/index.php?option=com_joomla&id=42",
         "free-pdf-converter-download.xyz/setup_installer.scr",
         "http://www.local-news-archive.net/deface_by_anonymous_team.html",
         "https://login.microsofttonline.com/common/oauth2/v2.0/authorize",
