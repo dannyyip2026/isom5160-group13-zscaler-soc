@@ -35,16 +35,16 @@ ACTION_RULES: Dict[str, str] = {
 SAMPLE_PRESETS: Dict[str, str] = {
     "Select a sample URL (optional)...": "",
     "Example 1: Credential Phishing URL (Malicious)": (
-        "http://paypal-security-verify-account.com/login/update.php"
+        "login.paypal.com.account-check.me"
     ),
     "Example 2: Malware Payload Dropper URL (Malicious)": (
-        "http://185.220.101.45/bin/trojan_loader_x86.exe"
+        "185.220.101.45/bin/trojan_loader_x86.exe"
     ),
     "Example 3: Website Defacement Path (Malicious)": (
-        "http://www.example-portal.org/index.php?option=com_content&hacked=1"
+        "www.example-portal.org/index.php?option=com_content&view=article"
     ),
     "Example 4: Normal Enterprise SaaS URL (Benign)": (
-        "https://www.zscaler.com/products/zscaler-internet-access"
+        "crowdstrike.com/en-us/solutions/ai-detection-and-response/"
     ),
 }
 
@@ -186,7 +186,7 @@ def main() -> None:
         "Enter one or more URLs to screen (one URL per line, up to 25 URLs):",
         value=SAMPLE_PRESETS[preset],
         height=140,
-        placeholder="https://www.zscaler.com/\nhttp://secure-login-verify-bank.com/auth.php",
+        placeholder="www.zscaler.com/\nhttps://secure-login-verify-bank.com/auth.php",
     )
 
     if st.button("Run Edge URL Triage", type="primary"):
