@@ -213,6 +213,48 @@ def main() -> None:
             col2.metric("Malicious Blocked", mal_count)
             col3.metric("Benign Allowed", ben_count)
 
+            st.subheader("Triage Filter Controls")
+            f_col1, f_col2, f_col3, f_col4 = st.columns(4)
+
+            verdict_filter = f_col1.selectbox(
+                "Edge Verdict",
+                options=["All", "Malicious", "Benign"],
+            )
+
+            status_options = ["All"] + sorted(results_df["Triage Status"].unique().tolist())
+            status_filter = f_col2.selectbox(
+                "Triage Status",
+                options=status_options,
+            )
+
+            threat_options = sorted(results_df["Threat Category (Zero-Shot)"].unique().tolist())
+            threat_filter = f_col3.multiselect(
+                "Threat Category",
+                options=threat_options,
+                default=threat_options,
+            )
+
+            min_conf = f_col4.slider(
+                "Min Detection Confidence (%)",
+                min_value=0.0,
+                max_value=100.0,
+                value=0.0,
+                step=5.0,
+            )
+
+            filtered_df = results_df.copy()
+            if verdict_filter != "All":
+                filtered_df = filtered_df[filtered_df["Edge Verdict"] == verdict_filter]
+            if status_filter != "All":
+                filtered_df = filtered_df[filtered_df["Triage Status"] == status_filter]
+            if threat_filter:
+                filtered_df = filtered_df[
+                    filtered_df["Threat Category (Zero-Shot)"].isin(threat_filter)
+                ]
+            filtered_df = filtered_df[filtered_df["Detection Confidence (%)"] >= min_conf]
+
+            st.caption(f"Showing {len(filtered_df)} of {len(results_df)} screened URLs.")
+
             st.subheader("CrowdStrike SOC Triage Results")
             st.dataframe(results_df, use_container_width=True, hide_index=True)
 
