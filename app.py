@@ -14,7 +14,7 @@ from transformers import Pipeline, pipeline
 
 # Module-level constants
 GROUP_ID = "Group 13"
-COMPANY_NAME = "Zscaler, Inc. (https://www.zscaler.com)"
+COMPANY_NAME = "Zscaler, Inc. (www.zscaler.com/)"
 SOC_INTEGRATION = "CrowdStrike Falcon SOC Triage Integration"
 PIPELINE1_MODEL_ID = "dan204689/isom5160-group13-zscaler-url"
 PIPELINE2_MODEL_ID = "roberta-large-mnli"
