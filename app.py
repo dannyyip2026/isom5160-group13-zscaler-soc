@@ -32,6 +32,21 @@ ACTION_RULES: Dict[str, str] = {
     "defacement": "Block URL at edge; notify web-integrity team for domain audit.",
 }
 
+BATCH_10_URLS = "\n".join(
+    [
+        "login.paypal.com.account-check.me",
+        "microsoft365-sso-verify.net/auth/login.php",
+        "secure-bank-alert-portal.com/update/credentials",
+        "185.220.101.45/bin/trojan_loader_x86.exe",
+        "198.51.100.24/downloads/payload_dropper.exe",
+        "www.example-portal.org/index.php?option=com_content&view=article",
+        "www.city-news-archive.org/index.php?option=com_joomla&id=42",
+        "www.zscaler.com/products/zscaler-internet-access",
+        "crowdstrike.com/en-us/solutions/ai-detection-and-response/",
+        "docs.github.com/en/get-started/quickstart",
+    ]
+)
+
 SAMPLE_PRESETS: Dict[str, str] = {
     "Select a sample URL (optional)...": "",
     "Example 1: Credential Phishing URL (Malicious)": (
@@ -46,6 +61,7 @@ SAMPLE_PRESETS: Dict[str, str] = {
     "Example 4: Normal Enterprise SaaS URL (Benign)": (
         "crowdstrike.com/en-us/solutions/ai-detection-and-response/"
     ),
+    "Example 5: SOC Batch Triage (10 Mixed URLs)": BATCH_10_URLS,
 }
 
 
@@ -213,48 +229,6 @@ def main() -> None:
             col2.metric("Malicious Blocked", mal_count)
             col3.metric("Benign Allowed", ben_count)
 
-            st.subheader("Triage Filter Controls")
-            f_col1, f_col2, f_col3, f_col4 = st.columns(4)
-
-            verdict_filter = f_col1.selectbox(
-                "Edge Verdict",
-                options=["All", "Malicious", "Benign"],
-            )
-
-            status_options = ["All"] + sorted(results_df["Triage Status"].unique().tolist())
-            status_filter = f_col2.selectbox(
-                "Triage Status",
-                options=status_options,
-            )
-
-            threat_options = sorted(results_df["Threat Category (Zero-Shot)"].unique().tolist())
-            threat_filter = f_col3.multiselect(
-                "Threat Category",
-                options=threat_options,
-                default=threat_options,
-            )
-
-            min_conf = f_col4.slider(
-                "Min Detection Confidence (%)",
-                min_value=0.0,
-                max_value=100.0,
-                value=0.0,
-                step=5.0,
-            )
-
-            filtered_df = results_df.copy()
-            if verdict_filter != "All":
-                filtered_df = filtered_df[filtered_df["Edge Verdict"] == verdict_filter]
-            if status_filter != "All":
-                filtered_df = filtered_df[filtered_df["Triage Status"] == status_filter]
-            if threat_filter:
-                filtered_df = filtered_df[
-                    filtered_df["Threat Category (Zero-Shot)"].isin(threat_filter)
-                ]
-            filtered_df = filtered_df[filtered_df["Detection Confidence (%)"] >= min_conf]
-
-            st.caption(f"Showing {len(filtered_df)} of {len(results_df)} screened URLs.")
-
             st.subheader("CrowdStrike SOC Triage Results")
             st.dataframe(results_df, use_container_width=True, hide_index=True)
 
@@ -276,6 +250,41 @@ def main() -> None:
                 f"Details: {exc}"
             )
 
+    if "results_df" in st.session_state:
+            results_df: pd.DataFrame = st.session_state["results_df"]
+            mal_count = int((results_df["Edge Verdict"] == "Malicious").sum())
+            ben_count = int((results_df["Edge Verdict"] == "Benign").sum())
+
+            col1, col2, col3 = st.columns(3)
+            col1.metric("Total URLs Screened", len(results_df))
+            col2.metric("Malicious Blocked", mal_count)
+            col3.metric("Benign Allowed", ben_count)
+
+            st.subheader("CrowdStrike SOC Triage Results")
+
+            csv_bytes = results_df.to_csv(index=False).encode("utf-8")
+            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+            st.download_button(
+                label="📥 Download SOC Triage Report (CSV)",
+                data=csv_bytes,
+                file_name=f"zscaler_soc_triage_{timestamp}.csv",
+                mime="text/csv",
+            )
+
+            st.dataframe(results_df, use_container_width=True, hide_index=True)
+
+            for _, row in results_df.iterrows():
+                if row["Edge Verdict"] == "Malicious":
+                    st.error(
+                        f"**BLOCKED:** `{row['URL']}` — Classified as **Malicious** "
+                        f"({row['Detection Confidence (%)']:.2f}% confidence), tagged as "
+                        f"**{row['Threat Category (Zero-Shot)']}**. {row['Recommended SOC Action']}"
+                    )
+                else:
+                    st.success(
+                        f"**ALLOWED:** `{row['URL']}` — Classified as **Benign** "
+                        f"({row['Detection Confidence (%)']:.2f}% confidence). {row['Recommended SOC Action']}"
+                    )
 
 if __name__ == "__main__":
     main()
